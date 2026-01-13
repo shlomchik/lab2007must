@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>פירוק מי חמצן על ידי קטלאז מפלפל אדום</title>
+    <style>
+        /* עיצוב כללי */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #333;
+        }
+
+        .main-card {
+            background: white;
+            max-width: 900px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* כותרת ואיורים */
+        .header-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            color: #d32f2f;
+            margin: 0;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #555;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        /* כפתורי שליטה */
+        .controls {
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        #startBtn {
+            background-color: #2e7d32;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #startBtn:hover:not(:disabled) {
+            background-color: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        #startBtn:disabled {
+            background-color: #bdbdbd;
+            cursor: not-allowed;
+        }
+
+        #resetBtn {
+            background-color: #ffffff;
+            color: #444;
+            border: 2px solid #ccc;
+        }
+
+        #resetBtn:hover {
+            background-color: #f5f5f5;
+            transform: translateY(-2px);
+        }
+
+        /* אזור הניסוי */
+        .experiment-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .system-unit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 180px;
+        }
+
+        .unit-label {
+            font-weight: bold;
+            font-size: 20px;
+            margin-bottom: 30px;
+            background: #f5f5f5;
+            padding: 5px 20px;
+            border-radius: 12px;
+            border: 1px solid #ddd;
+        }
+
+        /* מבנה המכשיר */
+        .apparatus {
+            position: relative;
+            height: 420px;
+            width: 100px;
+        }
+
+        /* פיפטה */
+        .pipette {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 250px;
+            background: rgba(255, 255, 255, 0.6);
+            border-left: 1.5px solid #888;
+            border-right: 1.5px solid #888;
+            z-index: 5;
+        }
+
+        /* שנתות */
+        .tick {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            border-top: 1px solid #ccc;
+        }
+
+        /* קווי התחלה וסיום */
+        .measurement-line {
+            position: absolute;
+            height: 2px;
+            background: #000;
+            width: 30px;
+            left: 100%;
+        }
+
+        .line-label {
+            position: absolute;
+            right: -85px;
+            top: -8px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+            color: #000;
+        }
+
+        /* הנוזל בפיפטה - אדום בהיר */
+        .pipette-liquid {
+            position: absolute;
+            bottom: 10%; /* מתחיל מקו התחלה */
+            left: 0;
+            width: 100%;
+            background-color: #ff4d4d; /* אדום בהיר */
+            height: 0%;
+            transition: height 0.1s linear;
+        }
+
+        /* פקק המבחנה */
+        .stopper {
+            position: absolute;
+            top: 240px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55px;
+            height: 35px;
+            background: #455a64;
+            border-radius: 8px 8px 2px 2px;
+            z-index: 10;
+        }
+
+        /* המבחנה */
+        .test-tube {
+            position: absolute;
+            top: 255px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 55px;
+            height: 150px;
+            background: rgba(232, 240, 254, 0.4);
+            border: 2px solid #cfd8dc;
+            border-radius: 0 0 28px 28px;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        /* מיצוי פלפל אדום בהיר */
+        .extract-liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 75%;
+            background-color: #e53935;
+            opacity: 0.85;
+        }
+
+        /* בועות חמצן */
+        .bubble {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.7;
+            bottom: 0;
+            animation: riseUp linear forwards;
+        }
+
+        @keyframes riseUp {
+            from { transform: translateY(0); opacity: 0.8; }
+            to { transform: translateY(-120px); opacity: 0; }
+        }
+
+        /* הנחיות */
+        .info-panel {
+            margin-top: 50px;
+            text-align: right;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+            border-right: 6px solid #1976d2;
+        }
+
+        .info-panel h3 {
+            margin-top: 0;
+            color: #0d47a1;
+        }
+
+        .info-panel ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .info-panel li {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .info-panel li::before {
+            content: "•";
+            color: #1976d2;
+            font-weight: bold;
+            margin-left: 10px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-card">
+    <div class="header-box">
+        <!-- SVG פלפל אדום -->
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M12 2C11.5 2 11 2.5 11 3C11 3.5 11.5 4 12 4C13.5 4 15 5.5 15 7C15 7.5 15.5 8 16 8C16.5 8 17 7.5 17 7C17 4.2 14.8 2 12 2Z" fill="#2D5A27" /><path d="M18.5 7.5C17.2 6.2 15.5 5.5 13.5 5.2C12.5 5 11.5 5 10.5 5.2C8.5 5.5 6.8 6.2 5.5 7.5C3.5 9.5 3 13.5 4.5 17.5C5.5 20.5 8.5 22 12 22C15.5 22 18.5 20.5 19.5 17.5C21 13.5 20.5 9.5 18.5 7.5Z" fill="#FF0000" /></svg>
+        <h1>פירוק מי חמצן על ידי קטלאז מפלפל אדום</h1>
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M12 2C11.5 2 11 2.5 11 3C11 3.5 11.5 4 12 4C13.5 4 15 5.5 15 7C15 7.5 15.5 8 16 8C16.5 8 17 7.5 17 7C17 4.2 14.8 2 12 2Z" fill="#2D5A27" /><path d="M18.5 7.5C17.2 6.2 15.5 5.5 13.5 5.2C12.5 5 11.5 5 10.5 5.2C8.5 5.5 6.8 6.2 5.5 7.5C3.5 9.5 3 13.5 4.5 17.5C5.5 20.5 8.5 22 12 22C15.5 22 18.5 20.5 19.5 17.5C21 13.5 20.5 9.5 18.5 7.5Z" fill="#FF0000" /></svg>
+    </div>
+    
+    <p class="subtitle">בכל מבחנה נמצא מיצוי פלפל אדום וריכוז שונה של מי חמצן. צפו בתנועת הנוזל בפיפטה.</p>
+
+    <div class="controls">
+        <button id="startBtn">התחל ניסוי</button>
+        <button id="resetBtn">איפוס</button>
+    </div>
+
+    <div class="experiment-container" id="labStage">
+        <!-- המערכות ייווצרו על ידי JavaScript -->
+    </div>
+
+    <div class="info-panel">
+        <h3>הנחיות לתלמידים</h3>
+        <ul>
+            <li>לחצו על כפתור <strong>"התחל ניסוי"</strong> כדי להפעיל את שלוש המערכות במקביל.</li>
+            <li>להפעלה מחדש לחצו על כפתור <strong>"איפוס"</strong> ולחצו שוב על <strong>"התחל ניסוי"</strong>.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+    // הגדרות המערכות
+    const config = [
+        { id: 1, name: "מערכת 1", speed: 0.6, max: 60, bubbleFreq: 15 },
+        { id: 2, name: "מערכת 2", speed: 1.0, max: 100, bubbleFreq: 35 },
+        { id: 3, name: "מערכת 3", speed: 0.25, max: 25, bubbleFreq: 6 }
+    ];
+
+    const stage = document.getElementById('labStage');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    let progress = 0;
+    let timer = null;
+    let isRunning = false;
+
+    // פונקציה לבניית המבנה הוויזואלי
+    function buildLab() {
+        stage.innerHTML = '';
+        config.forEach(sys => {
+            const unit = document.createElement('div');
+            unit.className = 'system-unit';
+            
+            let ticks = '';
+            for(let i=1; i<10; i++) {
+                ticks += `<div class="tick" style="bottom: ${i*10}%"></div>`;
+            }
+
+            unit.innerHTML = `
+                <div class="unit-label">${sys.name}</div>
+                <div class="apparatus">
+                    <div class="pipette">
+                        ${ticks}
+                        <div class="measurement-line" style="bottom: 10%"><div class="line-label">קו התחלה</div></div>
+                        <div class="measurement-line" style="bottom: 90%"><div class="line-label">קו סיום</div></div>
+                        <div class="pipette-liquid" id="liq-${sys.id}"></div>
+                    </div>
+                    <div class="stopper"></div>
+                    <div class="test-tube">
+                        <div class="extract-liquid"></div>
+                        <div id="bubble-container-${sys.id}"></div>
+                    </div>
+                </div>
+            `;
+            stage.appendChild(unit);
+        });
+    }
+
+    // יצירת בועות
+    function createBubbles(sysId, density) {
+        const container = document.getElementById(`bubble-container-${sysId}`);
+        for(let i=0; i < density; i++) {
+            setTimeout(() => {
+                if(!isRunning) return;
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                const size = Math.random() * 5 + 2;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                b.style.left = (Math.random() * 70 + 15) + '%';
+                b.style.animationDuration = (Math.random() * 0.5 + 0.5) + 's';
+                container.appendChild(b);
+                // הסרה לאחר סיום האנימציה
+                setTimeout(() => b.remove(), 1000);
+            }, Math.random() * 1000);
+        }
+    }
+
+    // הרצת הניסוי
+    function step() {
+        if (progress >= 100) {
+            clearInterval(timer);
+            isRunning = false;
+            return;
+        }
+
+        progress += 0.5;
+        config.forEach(sys => {
+            const liquid = document.getElementById(`liq-${sys.id}`);
+            // הנוזל זז בטווח של 80% מאורך הפיפטה (מ-10% ל-90%)
+            const currentHeight = (progress / 100) * sys.max * 0.8;
+            liquid.style.height = currentHeight + '%';
+            
+            // יצירת בועות לפי הקצב
+            if (Math.random() < 0.3) {
+                createBubbles(sys.id, Math.ceil(sys.bubbleFreq / 8));
+            }
+        });
+    }
+
+    startBtn.onclick = () => {
+        isRunning = true;
+        startBtn.disabled = true;
+        timer = setInterval(step, 50);
+    };
+
+    resetBtn.onclick = () => {
+        clearInterval(timer);
+        isRunning = false;
+        progress = 0;
+        startBtn.disabled = false;
+        buildLab(); // בנייה מחדש מאפסת הכל
+    };
+
+    // אתחול ראשוני
+    buildLab();
+
+</script>
+
+</body>
+</html>
